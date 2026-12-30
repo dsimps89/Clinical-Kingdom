@@ -250,13 +250,13 @@ function dashboard(){
  const heads=['WORKSPACE','SOURCE LIBRARY','RESEARCH']
  const groups=[[0,23,30,29,28,27,26,25,24,22,6,19,20,16,15],[8,11,4,1,12,7,5,17],[2,9,3,13,14,10,18]]
  groups.forEach((g,k)=>{
- const top=[102,370,638][k]
+ const top=[91,475,696][k]
  t(26,top,heads[k],12,'#95b6c0',700)
  g.forEach((idx,j)=>{
- const y=top+28+j*(k===2?33:29),c=idx?'#d4e4e9':'#89f7db'
+ const y=top+24+j*24,c=idx?'#d4e4e9':'#89f7db'
  click(idx)
- rect(14,y-26,218,k===2?32:28,idx?'#102e39':'#1d4d54',9)
- svg+='<g transform="translate(27 '+(y-15)+') scale(.84)">'
+ rect(14,y-18,218,23,idx?'#102e39':'#1d4d54',9)
+ svg+='<g transform="translate(27 '+(y-14)+') scale(.76)">'
  path(paths[idx],c,1.65);end()
  t(60,y,pages[idx],14,c,idx?400:700)
  end()
@@ -270,14 +270,14 @@ function dashboard(){
  rect(978,21,244,34,'#fff1d8',8)
  t(1100,43,'Research only · No clinical use',13,amber,700,'middle')
  rect(1237,21,161,34,'#e2f6ee',8)
- t(1317,43,'De-identified only',13,teal,700,'middle')
- t(284,140,'Coverage & uncertainty',34,ink,700)
- t(285,172,'Clinical Kingdom · Source 03    /    12 systems    /    Exact label analysis',15,muted)
+ t(1317,43,'Fictional data only',13,teal,700,'middle')
+ t(284,140,'Cases and reference library',32,ink,700)
+ t(285,172,'Open Assessment for a new case. Charts below show reference data and examples.',15,muted)
  click(23);rect(953,107,217,46,ink,10);t(974,136,'Assessment  →',16,'white',700);end()
  click(15);rect(1187,107,211,46,teal,10);t(1206,136,'Open 3D anatomy  →',16,'white',700);end()
  const m=[
- ['CONCEPTS',fmt(N.length),fmt(labels.length)+' unique names',8],
- ['REPEATED LABELS',dup.length,shared.length+' across systems · '+localOnly.length+' local',13],
+ ['LIBRARY CONCEPTS',fmt(N.length),fmt(labels.length)+' unique names',8],
+ ['SAVED CASES',initError?'Unavailable':db?String(db.cases.length):'Locked','Records in this browser',16],
  ['SYSTEM PAIRS',pairs.length,'Inspect shared vocabulary',12],
  ['SHEET SELECTIONS',fmt((1<<S.length)-1),'All nonempty combinations',3]]
  m.forEach(([title,n,cap,i],j)=>{
@@ -334,7 +334,7 @@ function dashboard(){
  t(953,730,'Columns follow the row order. Open to inspect IDs.',13,muted)
  end()
  const dist=histogram(scenarioDemo)
- click(14);card(284,770,360,165);t(304,802,'Unknown observations',16,ink,700);arrow(602,796)
+ click(14);card(284,770,360,165);t(304,802,'Fictional observations',16,ink,700);arrow(602,796)
  t(304,827,dist.uncertain.length+' unknowns · '+dist.total+' assignments by link count',13,muted)
  const peak=Math.max(...dist.bins.map(r=>Number(r[1])))
  dist.bins.forEach(([n,c],i)=>{
