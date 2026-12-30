@@ -1,0 +1,13 @@
+.fusion23{overflow-wrap:anywhere}
+.fusion23 .inputs23{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px}
+.fusion23 .inputs23 div{padding:9px 2px;font-size:11px;text-align:center;background:#f1f3f5;color:#425363;border-radius:8px}
+.fusion23 .inputs23 .yes23{background:#e5f6f2;color:#12665b}
+.inputs23 b{display:block;font-size:19px}
+.fusion23 p,.fusion23 details{font-size:13px;line-height:1.5}
+.pattern23,.cover23,.warn23{background:#f3f7fa;border-radius:9px;padding:13px;margin:10px 0;font-size:14px;line-height:1.5}
+.cover23{background:#dcf5ef;color:#135950}
+.warn23{background:#fff4dc;color:#814500}
+.pair23{display:grid;grid-template-columns:87px 1fr;margin-top:5px;font-size:13px}
+.pair23 b{color:#476074}
+.fusion23 summary{cursor:pointer;margin-top:6px;font-weight:600;color:#00675c}
+.scan23{margin:10px 0;padding:10px;background:#f0f7f7;border-radius:10px}

@@ -1,0 +1,36 @@
+#assess .aCols{display:grid;grid-template-columns:minmax(385px,0.91fr) minmax(0,1.22fr);gap:18px;margin-top:15px;align-items:start}
+#assess section{margin:0 0 14px;padding:18px 20px;overflow-wrap:anywhere}
+#assess label{font-size:13px;margin:6px 0}
+#assess h2{font-size:18px;margin:0 0 6px}
+#assess details{padding:9px 0;border-top:1px solid #e0e8eb;margin-top:6px}
+#assess summary{cursor:pointer;color:#12685f;font-weight:600}
+#assess .aTop{background:#dfefef;border-radius:10px;padding:10px 16px}
+#assess .aSummary{background:#123845;color:#e4f1f3;font-size:13px}
+#assess .aSummary strong{color:#8ce6cf;letter-spacing:1.5px}
+#assess .aNums{display:flex;gap:34px;margin:12px 0}
+#assess .aNums b{display:block;font-size:26px;color:#fff}
+#assess .aCheck{background:#fff8eb;border-left:4px solid #cf892f}
+#assess .aDanger{background:#ffebe9;color:#8a2020;border:2px solid #b74242;padding:14px}
+#assess .aLine{margin:5px 0}
+#assess .aSource{font-size:12px;color:#4e6673;margin-top:8px;overflow-wrap:anywhere}
+#assess .aSign{display:grid;align-items:center;grid-template-columns:1fr 116px 34px;gap:6px;border-top:1px solid #edf2f4;padding:4px 0}
+#assess .aSign button{padding:6px}
+#assess select,#assess input{min-width:0;max-width:100%;width:auto}
+#assess label input,#assess label select{width:100%}
+#assess .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#assess .two label{min-width:0}
+#assess #filter14,#assess #term14{width:48%}
+#assess #states14{margin:9px 0;gap:6px;justify-content:start}
+#assess #aResult{scroll-margin-top:80px}
+#assess .awaiting{border:1px dashed #84a7ae}
+@media(max-width:1030px){#assess .aCols{grid-template-columns:1fr}}
+#assess .aSummary button{background:#c6f7e7;color:#064f49;border:0;font-weight:bold}
+#assess .aSummary button:hover{background:white}
+#assess .aCase{background:#e8f7f1;border:1px solid #b9e0d5}
+#assess .aCase .aLine{font-size:13px}
+#assess .aCase details{border-color:#acd8cb}
+#assess .aCase a{color:#06544e}
+#assess .aFilled{margin-top:8px;background:#d8e7e7;border-radius:6px;overflow:hidden}
+#assess .aFilled i{height:7px;background:#117969;display:block}
+#assess .aWeak{padding:12px;background:#f2f6f8;border-radius:9px}
+#assess #aResult .aSummary{margin-bottom:14px}

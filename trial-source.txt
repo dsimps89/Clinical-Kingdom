@@ -1,0 +1,9 @@
+# GPL-2.0. Clinical Kingdom adaptation of speff2trial 1.0.5 data, 2026.
+import csv,json
+a=[]
+for i,r in enumerate(csv.DictReader(open('ACTG175.txt'),delimiter=' ')):
+ tests=[[k,r[k]] for k in ['cd40','cd420','cd496','cd80','cd820'] if r[k]!='NA']
+ rx=['Zidovudine','Zidovudine + didanosine','Zidovudine + zalcitabine','Didanosine'][int(r['arms'])]
+ a.append(['ACT-'+str(i+1),['HIV-1'],['Symptomatic' if r['symptom']=='1' else 'Asymptomatic'],tests,[rx],('Composite event' if r['cens']=='1' else 'Censored')+' · day '+r['days']])
+assert len(a)==2139
+open('trialData.js','w').write('window.trialData='+json.dumps(a,ensure_ascii=False)+';')

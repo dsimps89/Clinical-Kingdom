@@ -1,0 +1,15 @@
+#assess #history17 .head17{padding:9px 0 5px}
+#assess #history17 summary span{font-size:12px;color:#486574;float:right;font-weight:400}
+#assess #history17 details{margin:2px 0;padding:7px 0}
+#assess #history17 .head17 h2{font-size:16px}
+#assess #history17 p,#assess .hint17{color:#516b79;font-size:12px;margin:8px 0}
+#assess #combined17 .ey17{font-weight:600;font-size:12px;color:#42606b}
+#assess #combined17 .trace17 summary{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#4b6570;font-weight:400}
+#assess #combined17 .trace17 summary b{font-size:15px;color:#123b47}
+#assess #combined17 .trace17 summary b:before{content:'▸ ';color:#008273}
+#assess #combined17 .trace17[open] summary b:before{content:'▾ '}
+#assess .trace17 svg{width:130px;flex-shrink:0}
+#assess .note17,#assess .over17{margin:10px 0;padding:11px 13px;background:#edf6f6;border-radius:8px;font-size:13px}
+#assess .note17:first-of-type,#assess .note17:nth-of-type(4){background:#fff5e3}
+#assess #combined17 details{margin:4px 0;padding:5px 0}
+#assess .math17{background:#e6f6f0;border-radius:6px;padding:12px!important}

@@ -1,0 +1,12 @@
+const moreRefs=[
+['Hepatitis E virus','Dark urine|Pale stools|Fatigue|Fever|Joint pain|Poor appetite|Nausea|Abdominal pain|Vomiting|Jaundice','hepatitis-e','Supportive care for acute illness. CDC describes no specific treatment for most cases.'],
+['Chikungunya virus','Fever|Joint pain|Headache|Muscle aches|Joint swelling|Rash','chikungunya','No specific antiviral. Symptom relief and hydration are part of supportive care.'],
+['Zika virus','Fever|Rash|Headache|Joint pain|Muscle aches|Red eyes','zika','No specific antiviral. Pregnancy requires particular clinical attention.'],
+['West Nile virus','Fever|Headache|Body aches|Joint pain|Vomiting|Diarrhea|Rash','west-nile-virus','No licensed human antiviral. Severe neurologic illness may require hospital care.'],
+['Mumps virus','Swollen jaw|Fever|Fatigue|Poor appetite|Headache','mumps','Prevention reference only. MMR vaccination helps prevent mumps. It does not treat an active infection.'],
+['Babesiosis · Babesia','Fever|Chills|Sweats|Headache|Body aches|Poor appetite|Nausea|Fatigue','babesiosis','CDC lists atovaquone with azithromycin as a preferred combination for symptomatic infection. Severity and immune status affect management.','hcp/clinical-care/index.html'],
+['Cryptosporidiosis · Cryptosporidium','Watery diarrhea|Abdominal cramps|Abdominal pain|Nausea|Vomiting|Fever|Weight loss|Dehydration','cryptosporidium','Nitazoxanide is approved in immunocompetent people aged at least one year. Effectiveness in weakened immunity is unclear.','treatment/index.html','signs-symptoms/index.html'],
+['Cyclosporiasis · Cyclospora','Watery diarrhea|Abdominal cramps|Poor appetite','cyclosporiasis','CDC identifies trimethoprim-sulfamethoxazole (TMP-SMX) as the treatment of choice. Sulfonamide allergy requires separate review.','hcp/clinical-care/index.html'],
+['Schistosomiasis · Schistosoma','Rash|Itchy skin|Fever|Chills|Cough|Muscle aches','schistosomiasis','Praziquantel is the medication CDC identifies for schistosomiasis. This profile covers early symptoms.'],
+['Toxoplasmosis · Toxoplasma','Swollen lymph nodes|Muscle aches','toxoplasmosis','Pyrimethamine can suppress bone marrow. Folinic acid (leucovorin) helps limit this toxicity. Sulfadiazine is a combination partner. Specialist review is particularly important in pregnancy.','hcp/clinical-care/index.html']
+].map(([name,f,p,therapy,d='about/index.html',s='about/index.html'])=>({name,features:f.split('|'),therapy,url:'https://www.cdc.gov/'+p+'/'+s,drug:'https://www.cdc.gov/'+p+'/'+d}))

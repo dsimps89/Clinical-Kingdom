@@ -1,0 +1,16 @@
+#assess .picker25 {margin:6px 0 14px}
+#assess .matches25:not(:empty){padding:8px;border:1px solid #a3c7c6;background:#f4faf9;max-height:215px;overflow:auto;border-radius:9px;font-size:12px}
+#assess .matches25>button{width:100%;display:block;white-space:normal;text-align:left;height:auto;padding:9px;background:white;border:0;border-bottom:1px solid #dae7ed;color:#16445a}
+#assess .matches25>button:hover,#assess .matches25>button:focus{background:#dcf6f0}
+#assess .ev25{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin:5px 0}
+#assess .ev25>*{min-width:0}
+#assess .course25 article{border-top:1px solid #d3e2e7;padding:15px 0;overflow-wrap:anywhere;font-size:13px}
+#assess .course25 h3{margin:6px 0;font-size:16px}
+#assess .course25 small{color:#487081;font-weight:600;font-size:12px}
+#assess .rail25{display:flex;overflow:auto;padding:12px 0;background:#f4f8fb;margin:9px 0;border-radius:10px}
+#assess .mark25{position:relative;flex:1 0 94px;text-align:center;color:#315a75;font-size:12px}
+#assess .mark25:not(:last-child):after{content:'';position:absolute;left:calc(50% + 17px);width:calc(100% - 34px);height:2px;top:16px;background:#c5d9df}
+#assess .mark25 strong{display:block;background:currentColor;width:34px;height:34px;border-radius:50%;margin:0 auto 6px;font-size:20px;line-height:34px;background:white;border:1px solid currentColor}
+#assess .mark25 time{display:block;font-size:11px;color:#466579}
+#assess .st1,#assess .st5,#assess .warn25{color:#a83f28}
+#assess .st2,#assess .st3,#assess .st4{color:#057763}
