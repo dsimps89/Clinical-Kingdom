@@ -135,13 +135,15 @@ function assessment14(o,r){
  const f=k=>field('a_'+k,intake14[k],r[k]||'',k==='date'?'date':'text',k==='ageYears'?3:120)
  const area=k=>`<label>${intake14[k]}<textarea rows=2 maxlength=4000 id="a_${k}">${esc(r[k]||'')}</textarea></label>`
  o.innerHTML=`<div id=assess>
- <div class="row aTop"><div><b id=dirty>${r.dirty?'Unsaved edits':'Local workspace'}</b> · Fictional data only</div><div class=row><select aria-label="Fictional sample" id=sample14>${opts(['Fever and rash','Sore throat','Glucose screening','Multi-system review','Statin interaction','Lab follow-up','Combined follow-up','Integrated review','Heart & lung overlap','Condition course'])}</select><button id=load14>Load example</button><button id=new14>New case</button></div></div>
- <div class=aCols><div id=aForm><section><div class=row><h2>Case information</h2><button class=primary id=run14>Run assessment</button></div>
+ <div class=bar27><div><b id=dirty>${r.dirty?'Unsaved edits':r.code?'Saved case':'New case'}</b> · <span>Local to this browser</span></div><div class=acts27><button id=new14>New case</button><button id=save14>Save case</button><button class=primary id=run14>Run assessment</button></div></div>
+ <div id=warn14 role=alert></div>
+ <details class=examples27><summary>Training examples · 10 cases</summary><div class=row><select aria-label="Fictional sample" id=sample14>${opts(['Fever and rash','Sore throat','Glucose screening','Multi-system review','Statin interaction','Lab follow-up','Combined follow-up','Integrated review','Heart & lung overlap','Condition course'])}</select><button id=load14>Load example</button></div></details>
+ <div class=aCols><div id=aForm><section><h2>Case information</h2>
  <div class=two>${f('code')+f('date')+f('ageYears')+f('sex')+select('pregnancy',['Unknown','Not pregnant','Pregnant'])+f('duration')}</div>
  <div id=history17></div><details ${r.drugList?"open":""}><summary>History, vitals and medications</summary><div class=two>${area('drugList')+area('allergies')}</div><details><summary>History and vitals</summary>${area('history')+area('vitals')}</details><p>Separate generic drug names with commas. Omit doses and brands. Use one ingredient per entry.<details><summary>Supported pairs (${pairs15.length})</summary><input aria-label="Search drug pairs" id=drugFind16 placeholder="Search generic drug names"><div id=rxList16></div></details></p></details></section>
- <section id=images23></section><section><h2>Findings</h2><div class=row><input type=search id=filter14 placeholder="Find a sign or symptom" aria-label="Filter findings"><select id=term14 aria-label="Finding"></select></div><div class=row id=states14>${['Present','Absent','Unknown'].map(t=>`<button>${t}</button>`).join('')}</div><div id=signs14></div><div id=throat14>${select('acute',['Unknown','Yes','No'])}<button id=criteria14>Add missing Centor criteria</button></div><div id=warn14></div></section>
+ <section id=images23></section><section><h2>Findings</h2><div class=row><input type=search id=filter14 placeholder="Find a sign or symptom" aria-label="Filter findings"><select id=term14 aria-label="Finding"></select></div><div class=row id=states14>${['Present','Absent','Unknown'].map(t=>`<button>${t}</button>`).join('')}</div><div id=signs14></div><div id=throat14>${select('acute',['Unknown','Yes','No'])}<button id=criteria14>Add missing Centor criteria</button></div></section>
  <section><div class=row><h2>Lab results</h2><button id=addlab>Add result</button></div><p>To plot results over time, repeat the same test name, units and lab / method ID on different dates within this case. Include specimen type in the ID.</p><div id=labrows></div><p><details><summary>System lab names and formats</summary>Numeric · ${tests15.filter(k=>!qualitative15.includes(k)).join(", ")}. Enter both bounds and repeat the units. For ${qualitative15.join(", ")} use Positive or Negative and qualitative units. System rules require the encounter date.</details>Use the interval and units printed on the report. Select a pathway only after verifying its prerequisites, including A1C assay suitability. No unit conversion.</p></section>
- <section>${area('impression')+area('outcome')}<button id=save14>Save case</button></section></div>
+ <section>${area('impression')+area('outcome')}</section></div>
  <div id=aResult></div></div></div>`
  if(r.code.startsWith('DEMO-'))R('#sample14').selectedIndex=Math.max(0,['DEMO-RASH','DEMO-THROAT','DEMO-GLUCOSE','DEMO-SYSTEMS','DEMO-MUSCLE','DEMO-TRENDS','DEMO-COMBINED','DEMO-FUSION','DEMO-DUAL','DEMO-COURSE'].indexOf(r.code))
  const findPair=()=>{const q=val('drugFind16').toLowerCase()
@@ -151,8 +153,8 @@ function assessment14(o,r){
  R('#aForm').prepend(findings26)
  historyEditor17(r,change);editor23(r,change)
  const result=R('#aResult')
- function resetResult(){result.innerHTML=typeof start26==='function'?start26():'<section>Model unavailable. Check neural26.js and refresh.</section>'}
- function change(){r.dirty=true;delete r.assessed14;delete r.assessed17;R('#dirty').textContent='Unsaved edits';resetResult();alerts()}
+ function resetResult(){result.innerHTML=typeof start26==='function'?'<details class=research27><summary>Model guide and supported symptoms</summary>'+start26()+'</details>':'<section>Model unavailable.</section>';live27(r)}
+ function change(){r.dirty=true;delete r.assessed14;delete r.assessed17;R('#dirty').textContent='Unsaved edits';R('#msg').textContent='';resetResult();alerts()}
  function alerts(){const a=r.obs.filter(([t,v])=>v==='Present'&&[...urgentTerms,...special15.slice(0,5),'Dyspnea','Dyspnoea','Shortness of breath'].includes(t));R('#warn14').innerHTML=a.length?'<div class=aDanger>Emergency signs recorded. If current, contact emergency services immediately.</div>':''}
  function replace14(obj){const apply=()=>{current=obj;go(23)};if(r.dirty)dialog('Replace unsaved entries?','This clears unsaved edits to the current case.','Replace',apply);else apply()}
  R('#new14').onclick=()=>replace14(blank())
@@ -172,9 +174,13 @@ function assessment14(o,r){
   alerts()
  }
  R('#criteria14').onclick=()=>{for(const t of centorTerms)if(!r.obs.some(x=>x[0]===t))r.obs.push([t,'Unknown']);change();signs()}
- const filter=()=>{R('#term14').innerHTML=opts(assessmentTerms().filter(t=>t.toLowerCase().includes(val('filter14').toLowerCase())))}
+ const filter=()=>{const text=val('filter14').toLowerCase()
+ const terms=assessmentTerms().filter(t=>t.toLowerCase().includes(text)).sort((a,b)=>Number(b.toLowerCase()===text)-Number(a.toLowerCase()===text)||a.localeCompare(b))
+ R('#term14').innerHTML='<option value="">'+(terms.length?'Choose finding':'No match')+'</option>'+opts(terms)
+ if(text&&terms.length&&(terms.length===1||terms[0].toLowerCase()===text))R('#term14').selectedIndex=1
+ }
  R('#filter14').oninput=filter;filter()
- R('#states14').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=val('term14');if(!t)return;const m=new Map(r.obs);m.set(t,b.textContent);r.obs=[...m];change();signs()})
+ R('#states14').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=val('term14');if(!t){R('#term14').focus();toast('Choose a finding first.');return}const m=new Map(r.obs);m.set(t,b.textContent);r.obs=[...m];R('#filter14').value='';filter();R('#msg').textContent='';change();signs()})
  labEditor(r,change);signs()
  R('#save14').onclick=()=>task(async()=>{await saveCase();go(23);toast('Saved locally.')})
  R('#run14').onclick=()=>{
@@ -184,9 +190,10 @@ function assessment14(o,r){
   if(r.target17?.trim()&&!(decimal14(r.target17)>0&&decimal14(r.target17)<=100)){toast('Enter a numeric A1C goal above 0 and up to 100%.');return}
   if(r.ageYears?.trim()&&(!/^\d+$/.test(r.ageYears.trim())||+r.ageYears>120)){toast('Age must be a whole number from 0 to 120 or blank.');return}
   r.assessed14=true;r.assessed17=true;r.dirty=true;R('#dirty').textContent='Unsaved assessment';R('#msg').textContent=''
-  render14(r,result);result.scrollIntoView({block:'start'})
+  render14(r,result);R('#review27').scrollIntoView({block:'start'});R('#review27').focus({preventScroll:true})
  }
  result.onclick=e=>{if(e.target.id==='runAgain14')R('#run14').click()}
+ setup27(r,change)
  if(r.assessed17&&r.assessed14)render14(r,result);else resetResult()
 }
 function render14(r,el){
@@ -211,5 +218,150 @@ function render14(r,el){
  <details><summary>Single matches · ${a.single.length}</summary>${list(a.single.map(x=>x.name+' · '+x.Present[0]))}</details></section>
  <section><h2>Medication review</h2>${list(['Drug names · '+(a.z.rx.names.join(', ')||'Unknown'),'Allergy names · '+(r.allergies||'Unknown'),'Only listed pairs checked. Dosing and interactions require professional review.'])}<button onclick="go(20)">Pharmacology library</button></section>`
  bind15(a.z)
+ results27(a,r,el)
  R('#pdf14').onclick=()=>dialog('Save case and unencrypted PDF?','The report includes clinical data and assessment results outside any workspace password protection.','Save PDF',async()=>{await saveCase();go(23);await reportPDF(current,db)})
+}
+
+// The case workspace separates documentation from research comparisons.
+const safe27=['Trouble breathing','Persistent chest pain or pressure','New confusion','Unable to wake or stay awake']
+const fields27=[['concern27','Reason for contact'],['course27','Change since onset'],['protocol27','Protocol or service reviewed'],['plan27','Decision and rationale'],['follow27','Follow-up and responsibility']]
+const val27=(v,f='Not recorded')=>String(v||'').trim()||f
+function summary27(r){
+ const terms=v=>r.obs.filter(x=>x[1]===v).map(x=>x[0]).join(', ')
+ const period=x=>x.name+' ('+(x.start||'start missing')+' to '+(x.end||'no end date')+')'
+ const missing=safe27.filter(t=>!['Absent','Present'].includes(new Map(r.obs).get(t)))
+ return [
+ ['Reason for contact',val27(r.concern27)],['Time course',[r.duration,r.course27].filter(Boolean).join(' · ')||'Not recorded'],
+ ['Context',[r.ageYears?'Age '+r.ageYears:'',r.sex,r.pregnancy==='Unknown'?'':r.pregnancy].filter(Boolean).join(' · ')||'Not recorded'],
+ ['Present',val27(terms('Present'))],['Absent',val27(terms('Absent'))],['Explicitly unknown',val27(terms('Unknown'),'No unknowns marked')],
+ ['Unconfirmed safety items',val27(missing.join(', '),'Four prompts documented. This is not a complete screen.')],
+ ['Conditions',val27((r.conditions17||[]).map(period).join(' / '))],['History and exposures',val27(r.history)],
+ ['Medications',val27([r.drugList,...(r.courses17||[]).map(period)].filter(Boolean).join(' / '))],['Allergies',val27(r.allergies)],
+ ['Vitals and exam',val27(r.vitals)],['Labs entered',val27((r.labs||[]).map(l=>[l.date,l.name,l.value,l.unit].join(' ')).join(' / '))],
+ ['Imaging reports',val27((r.images23||[]).map(l=>[l.date,l.mode,l.finding,l.state].join(' · ')).join(' / '))],
+ ['Assessment entered by reviewer',val27(r.impression)],...fields27.slice(2).map(([k,t])=>[t,val27(r[k])]),['Outcome',val27(r.outcome)],['Case notes',val27(r.notes)]]
+}
+function warning27(a){
+ return unique([...a.alerts,...a.z.urgent.map(x=>x[0]),...a.z.cardio.issues,...a.z.context.map(x=>x[0]),...a.problems.filter(x=>!x.startsWith('Missing context')&&/allerg|conflict|emergency/i.test(x)),...summary15(a.z).interactions.map(x=>x.title+' · '+x.lines[0])])
+}
+function gaps27(r){
+ const g=[]
+ if(!r.concern27?.trim())g.push('Reason for contact')
+ if(!r.duration?.trim())g.push('Duration')
+ if(!r.ageYears?.trim())g.push('Age')
+ if(!r.obs.length)g.push('Structured findings')
+ if(!r.drugList?.trim()&&!r.courses17?.length)g.push('Medications')
+ if(!r.allergies?.trim())g.push('Allergies')
+ if(!r.plan27?.trim())g.push('Decision')
+ if(!r.follow27?.trim())g.push('Follow-up')
+ return g
+}
+function setup27(r,change){
+ const form=R('#aForm'),find=R('#filter14').closest('section'),base=R('#a_code').closest('section'),labs=R('#addlab').closest('section'),img=R('#images23'),end=R('#save14').closest('section')||R('#a_impression').closest('section')
+ const med=R('#a_drugList').closest('details'),history=R('#history17')
+ const add=(tag,cl,html='')=>{const e=document.createElement(tag);e.className=cl;e.innerHTML=html;return e}
+ const tabs=add('div','tabs27'),panels=['Intake','History','Tests','Handoff'].map((n,i)=>add('div','step27'))
+ const actions=add('div','steps27','<button id=prev27>Back</button><button id=next27>Continue</button>')
+ const note=k=>{const title=fields27.find(x=>x[0]===k)[1],label=add('label','',esc(title))
+ const el=add('textarea','');el.id=k;el.rows=k==='concern27'?2:2;el.maxLength=2000;el.value=r[k]||'';el.oninput=()=>{r[k]=el.value;change()};label.append(el);return label}
+ base.querySelector('.row')?.remove()
+ base.querySelector('h2')?.remove()
+ const main=add('section','first27','<div class=ey27>01 &nbsp; / &nbsp; Intake</div><h2>What prompted the call?</h2>')
+ const idrow=add('div','two')
+ for(const id of ['code','date'])idrow.append(R('#a_'+id).closest('label'))
+ const context=add('div','two')
+ for(const id of ['ageYears','duration'])context.append(R('#a_'+id).closest('label'))
+ main.append(idrow,note('concern27'),context)
+ const hint=add('div','hint27','Free text is for the handoff. Add findings below for automated checks.')
+ main.append(hint)
+ const jump=add('div','quick27','<button>Safety review ↓</button><button>Findings ↓</button><button>Summary ↓</button>')
+ jump.children[0].onclick=()=>safety.scrollIntoView()
+ jump.children[1].onclick=()=>{find.scrollIntoView();filter.focus({preventScroll:true})}
+ jump.children[2].onclick=()=>R('#review27').scrollIntoView()
+ main.append(jump)
+ base.prepend(add('h2','','Additional context'));base.append(note('course27'))
+ med.open=true;med.querySelector('summary').textContent='Medications, allergies and history'
+ const historyPanel=add('section','history27','<div class=ey27>02 &nbsp; / &nbsp; History</div><h2>Conditions and medications</h2>');historyPanel.append(history,med)
+ const safety=add('section','safe27','<div class=ey27>Safety review</div><h2>Confirm each finding</h2><p>These four prompts are incomplete. Follow the applicable service protocol. Unanswered items remain unconfirmed.</p>')
+ for(const t of safe27){
+  const row=add('div','srow27','<span>'+esc(t)+'</span>')
+  const buttons=add('div','pick27');buttons.setAttribute('role','group');buttons.setAttribute('aria-label',t)
+  for(const [k,name] of ['Present','Absent','Unknown'].entries()){
+   const b=add('button','',name)
+   b.dataset.term=t;b.dataset.state=name
+   b.onclick=()=>{R('#filter14').value='';R('#filter14').oninput();R('#term14').value=t;R('#states14').children[k].click()}
+   buttons.append(b)
+  }
+  row.append(buttons);safety.append(row)
+ }
+ find.querySelector('h2').textContent='Structured findings'
+ const filter=R('#filter14'),list=R('#term14')
+ list.setAttribute('aria-label','Finding')
+ filter.placeholder='Search symptoms or signs'
+ const quick=add('div','quick27')
+ for(const t of ['Cough','Fever','Wheezing','Headache','Nausea','Chest pain']){
+  const b=add('button','',t)
+  b.onclick=()=>{filter.value=t;filter.oninput();list.value=t;list.focus()};quick.append(b)
+ }
+ filter.closest('.row').before(quick)
+ R('#states14').before(add('div','hint27','Select a finding, then record its state.'))
+ panels[0].append(main,safety,find)
+ panels[1].append(base,historyPanel)
+ panels[2].append(add('div','stepHint27','03   /   Tests are optional. Use reported results only. Attachments are not interpreted.'),labs,img)
+ end.prepend(add('div','ey27','04 &nbsp; / &nbsp; Handoff'),add('h2','','Reviewer documentation'),add('p','','Enter the reviewer’s decision. No disposition is generated by the software.'))
+ R('#a_outcome').closest('label').before(note('protocol27'),note('plan27'),note('follow27'))
+ panels[3].append(end,add('section','handoff27','<div class=row><h2>Handoff preview</h2><button id=print27>Save &amp; PDF</button></div><p>Entered information only, plus any current review prompts. Model rankings are excluded.</p><div id=summary27></div>'))
+ form.replaceChildren(tabs,...panels,actions)
+ const right=add('div','right27');const result=R('#aResult')
+ result.before(right);right.append(add('div','','<div id=review27 tabindex="-1"></div>'),result)
+ const move=i=>{
+  panels.forEach((p,j)=>{p.hidden=j!==i;tabs.children[j].setAttribute('aria-current',i===j?'step':'false')})
+  R('#prev27').disabled=i===0;R('#next27').textContent=i===3?'Return to intake':'Continue → '+['Intake','History','Tests','Handoff'][i+1]
+  R('#next27').onclick=()=>move((i+1)%4);R('#prev27').onclick=()=>move(Math.max(0,i-1))
+  if(i===3)live27(r)
+  tabs.scrollIntoView({block:'nearest'});window.scrollTo(0,0)
+ }
+ ;['Intake','History','Tests','Handoff'].forEach((t,i)=>{const b=add('button','',t);b.onclick=()=>move(i);tabs.append(b)})
+ R('#print27').onclick=()=>dialog('Save case and unencrypted handoff PDF?','Review the summary before exporting. Any edits require running the assessment again. No model rankings are included.','Save PDF',async()=>{
+ if(!r.assessed14||!r.assessed17)throw Error('Run assessment again after your last edit before saving the handoff PDF.')
+ await saveCase();go(23);await reportPDF(current,db,true)})
+ move(0);live27(r)
+}
+function live27(r,a){
+ const target=R('#review27');if(!target)return
+ const by=new Map(r.obs)
+ document.querySelectorAll('.pick27 button').forEach(b=>b.setAttribute('aria-pressed',String(by.get(b.dataset.term)===b.dataset.state)))
+ const summary=summary27(r)
+ R('#summary27').innerHTML=summary.map(([k,v])=>'<div class=pair27><b>'+esc(k)+'</b><div>'+esc(v)+'</div></div>').join('')
+ if(!a&&r.assessed14&&r.assessed17)a=assess14(r)
+ const concerns=warning27(a||assess14(r))
+ const missing=gaps27(r),open=safe27.filter(t=>!['Present','Absent'].includes(by.get(t)))
+ const present=r.obs.filter(x=>x[1]==='Present').map(x=>x[0])
+ const counts=['Present','Absent','Unknown'].map(x=>[x,r.obs.filter(v=>v[1]===x).length])
+ target.innerHTML=`<section class=brief27><div class=row><span class=ey27>Case summary</span><span class=badge27>${a?'Assessment run':'In progress'}</span></div>
+ <h2>${esc(r.concern27?.trim()||'Awaiting reason for contact')}</h2>
+ <div class=meta27>${esc([r.code||'No case ID',r.ageYears?r.ageYears+' years':'Age missing',r.duration||'Duration missing'].join('   ·   '))}</div>
+ <div class=tally27>${counts.map(([t,n])=>'<div><b>'+n+'</b>'+t+'</div>').join('')}</div>
+ ${present.length?'<div class=terms27>'+present.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':''}</section>
+ ${concerns.length?'<section role=alert class="aDanger prompt27"><h2>Review now</h2>'+concerns.map(t=>'<p>'+esc(t)+'</p>').join('')+'</section>':''}
+ <section class=gap27><div class=row><h2>Outstanding items</h2><span class=ey27>${open.length} / 4 unconfirmed</span></div>
+ <div class=attention27>${open.length?'Safety prompts to confirm · '+esc(open.join(' · ')):'Four prompts recorded. This cannot establish safety.'}</div>
+ <div class=caption27>Documentation gaps</div><p>${esc(missing.join(' · ')||'Core fields recorded. Review for accuracy.')}</p>
+ <p class=hint27>Free text and attachments are not screened. No automated triage decision.</p></section>
+ ${a?`<section class=out27><h2>Assessment review</h2><div class=ey27>Triggered rules · ${a.z.rows.length}</div>
+ ${a.z.rows.map(row=>'<div class=pair27><b>'+esc(row.name)+'</b><div>Matched · '+esc(row.support.join(', '))+'</div>'+(row.absent.length?'<div>Absent · '+esc(row.absent.join(', '))+'</div>':'')+'</div>').join('')||'<p>No general rule matched. Check the specific reviews below. Illness is not excluded.</p>'}
+ <div class=caption27>Medication checks</div><p>${a.z.rx.hits.length} flagged pairs · ${a.z.rx.uncovered} unchecked pairs</p>
+ <div class=caption27>Review before interpretation</div>${a.problems.filter(x=>!x.startsWith('Outside infection profiles')||r.obs.some(([t,v])=>v==='Present'&&x.includes(t))).map(x=>'<div class=issue27>'+esc(x)+'</div>').join('')||'<p>No additional automated prompts.</p>'}</section>`:''}`
+}
+function results27(a,r,el){
+ live27(r,a)
+ const full=document.createElement('details');full.className='research27';full.innerHTML='<summary>Research comparisons and full report</summary><p>Historical code rankings are experimental. They do not determine urgency or disposition.</p>'
+ const summary=el.querySelector('.aSummary');summary.querySelector('#pdf14').textContent='Full research PDF'
+ const rules=document.createElement('details');rules.className='research27';rules.innerHTML='<summary>Detailed rules and sources</summary>'
+ for(const block of Array.from(el.children)){
+  if(block.matches('.aDanger,.med15.highlight15,.course25')||block.querySelector('.warn23'))continue
+  if(block.matches('.grid15,.med15,.aCheck'))rules.append(block)
+  else full.append(block)
+ }
+ el.append(rules,full)
 }

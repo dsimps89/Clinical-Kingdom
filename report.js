@@ -1,4 +1,4 @@
-async function reportPDF(r,{profile:p,settings:s}){
+async function reportPDF(r,{profile:p,settings:s},handoff=false){
  const doc=await PDFLib.PDFDocument.create()
  doc.setTitle('Clinical Kingdom | Case report');doc.setAuthor(p.name||'Clinical Kingdom')
  doc.registerFontkit(fontkit)
@@ -33,7 +33,22 @@ async function reportPDF(r,{profile:p,settings:s}){
  }
  function heading(t){if(y<96)next();y-=7;write(t,13,teal)}
  next();write('Case '+r.code,16,teal);write('Encounter date   '+r.date)
+ if(handoff){
+  heading('Handoff review · evaluation only')
+  write('No automated disposition. This document contains entered information and documentation gaps. Do not use for patient care.')
+  for(const [name,value] of summary27(r)){heading(name);write(value)}
+  if(r.assessed14&&r.assessed17){
+   const a=assess14(r)
+   heading('Review prompts · incomplete rules')
+   for(const t of warning27(a))write(t)
+   write('No warning list can rule out an emergency. Review the original information.')
+  }
+  const answer=await native({op:'save',name:'Handoff-review.pdf',value:encode64(await doc.save())})
+  toast(answer==='ok'?'Handoff PDF downloaded.':'PDF cancelled. Case saved.')
+  return
+ }
  heading('Clinician  /  self-entered')
+ if(r.concern27){heading('Reason for contact');write(r.concern27)}
  write((p.name||'Not provided')+'   •   Clinical ID   '+(p.cid||'Not provided'))
  if(p.role||p.org)write([p.role,p.org].filter(Boolean).join('   /   '))
  for(const [k,title] of Object.entries(intake14))if(!['code','date','history','impression','outcome'].includes(k)&&r[k])write(title+' · '+r[k])
@@ -46,7 +61,7 @@ async function reportPDF(r,{profile:p,settings:s}){
  }
  if(r.assessed14&&r.assessed17){
   const a=assess14(r)
-  heading('Automated assessment · 2.6')
+  heading('Automated assessment · 2.7')
   write(limits14)
   for(const item of a.problems)write(item)
   for(const g of [...report24(a.z.cardio),...(a.z.nn26?report26(a.z.nn26):[]),...report25(a.z.profile25),...report23(a.z.fusion),...report17(a),...summary15(a.z).blocks,...a.groups]){heading(g.title);for(const line of g.lines)write(line);if(g.source)write(g.source)}
@@ -74,8 +89,8 @@ async function reportPDF(r,{profile:p,settings:s}){
  toast(answer==='ok'?'PDF saved.':'PDF cancelled. The case was saved locally.')
 }
 const policy=`<section><h2>Privacy and local storage</h2>
-<p>Browser demo for fictional examples. The site downloads scripts and assets from its host. The host may log requests. Never enter personal information.</p>
-<p>Explicit saves store cases, profile and attachments in IndexedDB on this browser profile. Data does not sync between devices. Other scripts on this origin may access browser data. Use fictional examples and an isolated trusted origin. Clearing site data may erase the workspace. Files you download remain on your device.</p>
+<p>Evaluation workspace. Do not enter patient information. The site downloads scripts and assets from its host. The host may log requests. Never enter personal information.</p>
+<p>Explicit saves store cases, profile and attachments in IndexedDB on this browser profile. Data does not sync between devices. Other scripts on this origin may access browser data. Use non-patient test data and an isolated trusted origin. Clearing site data may erase the workspace. Files you download remain on your device.</p>
 <p>Optional password protection encrypts the saved workspace with AES-256-GCM. Password and recovery key separately wrap a random data key using PBKDF2-HMAC-SHA-256 with 600,000 iterations. A new password rotates both keys. Store the recovery key separately. Neither credential can be recovered by an administrator through the app. Previous backups may still open with old credentials.</p>
 <p>Unprotected storage is readable by anyone with browser storage access. Open records are visible while unlocked. Lock explicitly before leaving the device. Inactivity locking only applies to password-protected workspaces. The worksheet remains separate from saved cases. Copy selected observations to a case and save. Locking clears unsaved case edits and worksheet entries.</p>
 <p>Removing a record or enabling encryption does not securely erase old disk blocks, external originals, screenshots, caches, exported files or backups. PDF reports and saved attachment copies are unencrypted. Choose local storage outside synced folders for private files. The app does not scan attachments for malware.</p>
