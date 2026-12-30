@@ -7,7 +7,7 @@ const assessSources={
 }
 const urgentTerms=['Trouble breathing','Persistent chest pain or pressure','New confusion','Unable to wake or stay awake']
 const centorTerms=['Tonsillar exudate','Tender anterior cervical nodes','History of fever over 38 °C','Cough']
-const assessmentTerms=()=>unique([...urgentTerms,...special15,...extra24,"Orthopnea",...pathways15.flatMap(p=>p.signs),...centorTerms,...clinicTerms,...pres])
+const assessmentTerms=()=>unique([...urgentTerms,...special15,...extra24,"Orthopnea",...pathways15.flatMap(p=>p.signs),...centorTerms,...clinicTerms,...pres,...Object.values(ed22.sym)])
 const labMethods=['Reported range only','Lab A1C · suitability verified','Fasting plasma glucose · ≥8 h','Group A strep RADT','Group A strep throat culture']
 function decimal14(v){
  const t=String(v??'').trim()
@@ -70,6 +70,7 @@ function assess14(r){
  z.fusion=join23(r,z,planned)
  z.cardio=cardio24(r,z,planned)
  z.profile25=profile25(r,z,planned)
+ if(typeof neural26==='function')z.nn26=neural26(z,r)
  const today=(r.labs||[]).filter(l=>l.date&&l.date===r.date)
  const tests=today.map(l=>inspectResult(l,adult&&r.pregnancy==='Not pregnant'&&!z.preg))
  if(new Set(tests.map(t=>t.strep).filter(Boolean)).size>1)problems.push('Discordant strep results. Verify collection dates and methods.')
@@ -134,7 +135,7 @@ function assessment14(o,r){
  const f=k=>field('a_'+k,intake14[k],r[k]||'',k==='date'?'date':'text',k==='ageYears'?3:120)
  const area=k=>`<label>${intake14[k]}<textarea rows=2 maxlength=4000 id="a_${k}">${esc(r[k]||'')}</textarea></label>`
  o.innerHTML=`<div id=assess>
- <div class="row aTop"><div><b id=dirty>${r.dirty?'Unsaved edits':'Local workspace'}</b> · Fictional or de-identified data only</div><div class=row><select aria-label="Fictional sample" id=sample14>${opts(['Fever and rash','Sore throat','Glucose screening','Multi-system review','Statin interaction','Lab follow-up','Combined follow-up','Integrated review','Heart & lung overlap','Condition course'])}</select><button id=load14>Load example</button><button id=new14>New case</button></div></div>
+ <div class="row aTop"><div><b id=dirty>${r.dirty?'Unsaved edits':'Local workspace'}</b> · Fictional data only</div><div class=row><select aria-label="Fictional sample" id=sample14>${opts(['Fever and rash','Sore throat','Glucose screening','Multi-system review','Statin interaction','Lab follow-up','Combined follow-up','Integrated review','Heart & lung overlap','Condition course'])}</select><button id=load14>Load example</button><button id=new14>New case</button></div></div>
  <div class=aCols><div id=aForm><section><div class=row><h2>Case information</h2><button class=primary id=run14>Run assessment</button></div>
  <div class=two>${f('code')+f('date')+f('ageYears')+f('sex')+select('pregnancy',['Unknown','Not pregnant','Pregnant'])+f('duration')}</div>
  <div id=history17></div><details ${r.drugList?"open":""}><summary>History, vitals and medications</summary><div class=two>${area('drugList')+area('allergies')}</div><details><summary>History and vitals</summary>${area('history')+area('vitals')}</details><p>Separate generic drug names with commas. Omit doses and brands. Use one ingredient per entry.<details><summary>Supported pairs (${pairs15.length})</summary><input aria-label="Search drug pairs" id=drugFind16 placeholder="Search generic drug names"><div id=rxList16></div></details></p></details></section>
@@ -146,9 +147,11 @@ function assessment14(o,r){
  const findPair=()=>{const q=val('drugFind16').toLowerCase()
  R('#rxList16').innerHTML=pairs15.filter(p=>(p.a+' + '+p.b).includes(q)).map(p=>`<details><summary>${esc(p.a+' + '+p.b)}</summary><p>${esc(p.desc)}</p><div class=aSource>${esc(refs15[p.src])}</div></details>`).join('')||'No entry. Check with a pharmacist.'}
  R('#drugFind16').oninput=findPair;findPair()
+ const findings26=R('#filter14').closest('section')
+ R('#aForm').prepend(findings26)
  historyEditor17(r,change);editor23(r,change)
  const result=R('#aResult')
- function resetResult(){result.innerHTML=`<section class=awaiting><h2>Assessment pending</h2><p>Enter structured findings or a lab result, then run the assessment. Edits clear previous results.</p><button class=primary id=runAgain14>Run assessment</button><p>${limits14}</p></section>`}
+ function resetResult(){result.innerHTML=typeof start26==='function'?start26():'<section>Model unavailable. Check neural26.js and refresh.</section>'}
  function change(){r.dirty=true;delete r.assessed14;delete r.assessed17;R('#dirty').textContent='Unsaved edits';resetResult();alerts()}
  function alerts(){const a=r.obs.filter(([t,v])=>v==='Present'&&[...urgentTerms,...special15.slice(0,5),'Dyspnea','Dyspnoea','Shortness of breath'].includes(t));R('#warn14').innerHTML=a.length?'<div class=aDanger>Emergency signs recorded. If current, contact emergency services immediately.</div>':''}
  function replace14(obj){const apply=()=>{current=obj;go(23)};if(r.dirty)dialog('Replace unsaved entries?','This clears unsaved edits to the current case.','Replace',apply);else apply()}

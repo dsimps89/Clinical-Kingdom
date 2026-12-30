@@ -125,6 +125,7 @@ function show15(z){
  const group=(x)=>'<details><summary>'+esc(x.title)+'</summary>'+lines(x.lines)+source(x.source)+'</details>'
  return `${z.urgent.map(([t,i])=>'<section class=aDanger>'+esc(t)+source(refs15[i])+'</section>').join('')}
  ${panel24(z.cardio)}
+ ${!rx.hits.length&&!z.context.length?(z.nn26?panel26(z.nn26):'<section>Neural comparison unavailable</section>'):''}
  ${!rx.hits.length&&!z.context.length?panel25(z.profile25):""}
  ${!rx.hits.length&&!z.context.length?panel23(z.fusion):""}
  ${!rx.hits.length&&!z.context.length&&z.course?combined17(z.course):''}
@@ -137,10 +138,11 @@ function show15(z){
  ${rx.mapping?.length?'<div class=aLine>Check ingredient mappings</div>'+lines(rx.mapping):''}
  ${rx.unsupported.length?'<b>Outside interaction list · '+esc(rx.unsupported.join(', '))+'</b>':''}
  <div class=aLine>${medLimit15}</div></section>
+ ${rx.hits.length||z.context.length?(z.nn26?panel26(z.nn26):'<section>Neural comparison unavailable</section>'):''}
  ${rx.hits.length||z.context.length?panel25(z.profile25):""}
  ${rx.hits.length||z.context.length?panel23(z.fusion):""}
  ${rx.hits.length||z.context.length?combined17(z.course):''}
- ${trends16(z.trends)}${assessment22(z)}
+ ${trends16(z.trends)}
  <section class=grid15>
  ${labs.readings.length?`<div class=reading15><b>Encounter lab results</b><div class=chips15>${labs.readings.map(t=>'<span>'+esc(t)+'</span>').join('')}</div><div class=scope15>↑ above interval · ↓ below · ↔ within · + positive · − negative</div></div>`:''}<div class=row><h2>Body systems</h2><b>${matched.size} of 12 with matches</b></div>
  <div class=tiles15>${labels15.map((n,i)=>`<button type=button data-system="${i}" class="${matched.has(i)?'match15':''}">${matched.has(i)?'●':'○'} ${esc(n)}</button>`).join('')}</div>

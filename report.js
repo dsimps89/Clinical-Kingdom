@@ -46,10 +46,10 @@ async function reportPDF(r,{profile:p,settings:s}){
  }
  if(r.assessed14&&r.assessed17){
   const a=assess14(r)
-  heading('Automated assessment · 2.5')
+  heading('Automated assessment · 2.6')
   write(limits14)
   for(const item of a.problems)write(item)
-  for(const g of [...report24(a.z.cardio),...report25(a.z.profile25),...report23(a.z.fusion),...report17(a),...summary15(a.z).blocks,...a.groups]){heading(g.title);for(const line of g.lines)write(line);if(g.source)write(g.source)}
+  for(const g of [...report24(a.z.cardio),...(a.z.nn26?report26(a.z.nn26):[]),...report25(a.z.profile25),...report23(a.z.fusion),...report17(a),...summary15(a.z).blocks,...a.groups]){heading(g.title);for(const line of g.lines)write(line);if(g.source)write(g.source)}
  }
  heading('Observations')
  if(!r.obs.length)write('No observations recorded.')
