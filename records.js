@@ -52,13 +52,13 @@ function showOffice(n){
  a.innerHTML='<div class="office"><div class=row><h1>'+esc(pages[n])+'</h1><div class=row><button onclick="go(16)">Records</button><button onclick="go(17)">Profile & settings</button><button onclick="go(18)">Policies</button>'+(key?'<button onclick="lockNow()">Lock now</button>':'')+'</div></div><div id=msg role=status></div><div id=officeBody></div></div>'
  const o=R('#officeBody')
  if(n===18){o.innerHTML=policy;R("#notices").textContent=window.notices;return}
- if(initError){o.innerHTML='<section>Local data could not be opened. Access to records is disabled to prevent overwriting data. Check the application support folder and reopen.</section>';return}
+ if(initError){o.innerHTML='<section>Local data could not be opened. Access to records is disabled to prevent overwriting data. Allow site storage, close other tabs and reload. Do not clear site data.</section>';return}
  if(!db){o.innerHTML='<section><h2>Local records locked</h2><p>The reference library remains open. Unlock to access saved data.</p>'+field('password','Workspace password','','password',256)+'<button class=primary onclick="task(()=>unlock(false))">Unlock</button><details><summary>Reset with recovery key</summary><p>The recovery key unlocks your data and lets you set a new password. Without either credential, the encrypted data cannot be recovered.</p>'+field('recovery','Recovery key','','password',100)+newPasswords()+'<button onclick="task(()=>unlock(true))">Reset password</button></details></section>';return}
  if(n===17){profilePanel(o);return}
  if(!current)current=blank()
  const r=current
  if(n===23)return assessment14(o,r)
- o.innerHTML='<p>Use fictional or de-identified data only. Records exist only in this tab until reload. '+(key?'Password protection is on.':'Password protection is off. Anyone using this tab may see saved entries.')+'</p><div class="grid records"><section><div class=row><h2>Saved cases · '+db.cases.length+'</h2><button id=newcase>New</button></div><input id=filter placeholder="Find case ID" aria-label="Filter cases"><div id=caseList></div></section><section><div class=row><h2>Case details</h2><button onclick="go(23)" class=primary>Assessment →</button><span class=tag id=dirty>Local workspace</span></div><div class=two>'+field('caseID','Case ID',r.code)+field('visit','Encounter date',r.date,'date')+'</div><div class=row><h2>Lab results</h2><button id=addlab>Add result</button></div><div id=labrows></div><small>Enter values as reported. Verify sample dates and units. No interpretation or unit conversion.</small>'+Object.entries(clinicFields).map(([k,title])=>'<label>'+title+'<textarea id="'+k+'" maxlength="4000" rows=2>'+esc(r[k]||'')+'</textarea></label>').join('')+'<label>Notes and other considerations<textarea id=notes maxlength=20000 rows=6>'+esc(r.notes)+'</textarea></label><div class=row><b>Recorded observations</b><button id=take>Copy current worksheet</button></div><button id=reopen>Review recorded findings</button><div id=obsList></div><p>Copying replaces these observations with the worksheet selection.</p><label>Supporting files · PDF, image, text or CSV<input id=files type=file multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.csv"></label><div id=fileList></div><p>Up to 8 MiB per file. Files are stored without medical interpretation. Originals remain where you selected them.</p><div class=row><button id=savecase class=primary>Save case</button><button id=report>Save PDF report</button><button id=remove>Delete case</button></div></section></div>'
+ o.innerHTML='<p>Use fictional data only. Save case stores changes in this browser profile on this site. '+(key?'Password protection is on.':'Password protection is off. Anyone using this profile may see saved entries.')+'</p><div class="grid records"><section><div class=row><h2>Saved cases · '+db.cases.length+'</h2><button id=newcase>New</button></div><input id=filter placeholder="Find case ID" aria-label="Filter cases"><div id=caseList></div></section><section><div class=row><h2>Case details</h2><button onclick="go(23)" class=primary>Assessment →</button><span class=tag id=dirty>Local workspace</span></div><div class=two>'+field('caseID','Case ID',r.code)+field('visit','Encounter date',r.date,'date')+'</div><div class=row><h2>Lab results</h2><button id=addlab>Add result</button></div><div id=labrows></div><small>Enter values as reported. Verify sample dates and units. No interpretation or unit conversion.</small>'+Object.entries(clinicFields).map(([k,title])=>'<label>'+title+'<textarea id="'+k+'" maxlength="4000" rows=2>'+esc(r[k]||'')+'</textarea></label>').join('')+'<label>Notes and other considerations<textarea id=notes maxlength=20000 rows=6>'+esc(r.notes)+'</textarea></label><div class=row><b>Recorded observations</b><button id=take>Copy current worksheet</button></div><button id=reopen>Review recorded findings</button><div id=obsList></div><p>Copying replaces these observations with the worksheet selection.</p><label>Supporting files · PDF, image, text or CSV<input id=files type=file multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.csv"></label><div id=fileList></div><p>Up to 8 MiB per file. Files are stored without medical interpretation. Originals remain where you selected them.</p><div class=row><button id=savecase class=primary>Save case</button><button id=report>Save PDF report</button><button id=remove>Delete case</button></div></section></div>'
  function list(){const q=val('filter').toLowerCase(),box=R('#caseList');box.replaceChildren()
   db.cases.filter(c=>c.code.toLowerCase().includes(q)).forEach(c=>{const b=document.createElement('button');b.textContent=c.code+' · '+c.date;b.onclick=()=>replace(structuredClone(c));box.append(b)})
   if(!box.children.length)box.textContent=q?'No matching cases':'No saved cases yet.'
@@ -124,7 +124,7 @@ async function protect(data,password){
 }
 function profilePanel(o){
  const p=db.profile,s=db.settings
- o.innerHTML='<div class=grid><section><h2>Clinician profile</h2><p>Self-entered details appear on PDF reports. Credentials are not verified.</p><img id=portrait alt="Profile photo" hidden><label>Photo · JPEG or PNG<input id=photo type=file accept="image/jpeg,image/png"></label><button id=clearPhoto>Remove photo</button>'+field('fullname','Name',p.name)+field('cid','Clinical ID',p.cid)+field('role','Role or specialty',p.role)+field('org','Practice or organization',p.org)+'<label>Paper size<select id=paper>'+opts(['Letter','A4'])+'</select></label><label><input id=usephoto type=checkbox> Include photo on PDF</label><label>Lock protected records after inactivity<select id=timeout>'+[5,10,15,30,60].map(n=>'<option value="'+n+'">'+n+' minutes</option>').join('')+'</select></label><button class=primary id=saveprofile>Save profile & settings</button></section><section><h2>Local data protection</h2><p>'+(key?'Password enabled. Changing the password replaces the recovery key.':'Optional encryption is off. Setting a password protects saved cases, attachments and your profile. The reference library stays open.')+'</p><p>Save your changes before changing protection. Unsaved edits are lost on lock or quit.</p>'+(key?field('oldpass','Current password','','password',256):'')+newPasswords()+'<button id=protect class=primary>'+(key?'Change password':'Enable password')+'</button><hr><h2>Local storage</h2><p>Saved workspace size limit is 32 MiB before encryption, including encoded attachments. Case files are stored in this tab until reload. This app provides no cloud backup.</p><button id=erase>Remove local workspace</button></section></div>'
+ o.innerHTML='<div class=grid><section><h2>Clinician profile</h2><p>Self-entered details appear on PDF reports. Credentials are not verified.</p><img id=portrait alt="Profile photo" hidden><label>Photo · JPEG or PNG<input id=photo type=file accept="image/jpeg,image/png"></label><button id=clearPhoto>Remove photo</button>'+field('fullname','Name',p.name)+field('cid','Clinical ID',p.cid)+field('role','Role or specialty',p.role)+field('org','Practice or organization',p.org)+'<label>Paper size<select id=paper>'+opts(['Letter','A4'])+'</select></label><label><input id=usephoto type=checkbox> Include photo on PDF</label><label>Lock protected records after inactivity<select id=timeout>'+[5,10,15,30,60].map(n=>'<option value="'+n+'">'+n+' minutes</option>').join('')+'</select></label><button class=primary id=saveprofile>Save profile & settings</button></section><section><h2>Local data protection</h2><p>'+(key?'Password enabled. Changing the password replaces the recovery key.':'Optional encryption is off. Setting a password protects saved cases, attachments and your profile. The reference library stays open.')+'</p><p>Save your changes before changing protection. Unsaved edits are lost on lock or quit.</p>'+(key?field('oldpass','Current password','','password',256):'')+newPasswords()+'<button id=protect class=primary>'+(key?'Change password':'Enable password')+'</button><hr><h2>Local storage</h2><p>Saved workspace size limit is 32 MiB before encryption, including encoded attachments. Case files are stored in this browser profile using IndexedDB. This app provides no cloud backup.</p><button id=erase>Remove local workspace</button></section></div>'
  let photo=p.photo||''
  const preview=()=>{R('#portrait').hidden=!photo;R('#portrait').src=photo||'data:,'}
  R('#timeout').value=s.timeout;R('#paper').value=s.paper;R('#usephoto').checked=s.photo
@@ -134,7 +134,7 @@ function profilePanel(o){
  R('#saveprofile').onclick=()=>task(async()=>{await commit({...db,profile:{name:val('fullname'),cid:val('cid'),role:val('role'),org:val('org'),photo},settings:{timeout:+val('timeout'),paper:val('paper'),photo:R('#usephoto').checked}});toast('Profile and settings saved locally.')})
  R('#protect').onclick=()=>task(async()=>{const pw=checkPass();if(key){try{await unwrap(R('#oldpass').value,envelope.lock.password)}catch{throw Error('Current password did not match.')}}await protect(db,pw)})
  R('#erase').onclick=()=>dialog('Remove all saved local data?','This clears cases, attachments, profile, settings and password. It cannot remove copies or backups.','Remove all',async()=>{await commit(newDB(),null,null);current=null;obs.clear();go(16);toast('Local workspace cleared.')})
- preview()
+ preview();backupPanel25(o)
 }
 function labEditor(r,changed){
  const panel=R('#labrows')
@@ -146,4 +146,43 @@ function labEditor(r,changed){
  }
  R('#addlab').onclick=()=>{r.labs.push({name:'',date:r.date,value:'',unit:''});changed();drawLabs();R('#lab'+(r.labs.length-1)+'name').focus()}
  drawLabs()
+}
+
+function backupPanel25(o){
+ const section=document.createElement('section')
+ const empty=!key&&!db.cases.length&&!Object.keys(db.profile).length&&JSON.stringify(db.settings)===JSON.stringify(newDB().settings)
+ section.innerHTML='<h2>Browser backups</h2><p>Use fictional data only. Saving is local to this browser profile and site. Private browsing, clearing site data or storage cleanup can remove records. Open only backups you made yourself.</p>'
+ if(key){
+  section.innerHTML+='<p>Save edits first. The backup contains the last saved workspace. Keep the password or recovery key in effect today. Never put this file on GitHub.</p><button id="exportCK">Download encrypted backup</button>'
+  section.querySelector('button').onclick=()=>task(async()=>{
+   if(current?.dirty)throw Error('Save or discard unsaved case edits first.')
+   const url=URL.createObjectURL(new Blob([JSON.stringify(envelope)],{type:'application/octet-stream'}))
+   downloadFile(url,'ClinicalKingdom-'+new Date().toISOString().slice(0,10)+'.ck')
+   setTimeout(()=>URL.revokeObjectURL(url),60000)
+  })
+ }else{
+  section.innerHTML+='<p>Enable password protection to download an encrypted backup. Restore is available only in an empty, unprotected workspace with default settings. Use a fresh browser profile to avoid overwriting records.</p>'
+  if(empty){
+   section.innerHTML+='<label>Your encrypted backup<input id="importCK" type="file" accept=".ck"></label>'+field('restorePassword','Password at time of backup','','password',256)+'<button id="restoreCK">Restore encrypted backup</button>'
+   section.querySelector('#restoreCK').onclick=()=>task(async()=>{
+    if(current?.dirty)throw Error('Save or discard unsaved edits first.')
+    const f=R('#importCK').files[0]
+    if(!f||f.size>50000000)throw Error('Choose a valid .ck backup under 50 MB.')
+    const password=R('#restorePassword').value
+    let restored,raw
+    try{
+     raw=await f.text()
+     restored=JSON.parse(raw)
+     if(restored.version!==1||!restored.lock?.recovery||restored.data)throw Error()
+     const k=await unwrap(password,restored.lock.password)
+     const data=JSON.parse(new TextDecoder().decode(await unseal(k,restored.body)))
+     if(!Array.isArray(data.cases)||!data.settings||!data.profile||!data.cases.every(c=>typeof c.code==='string'&&Array.isArray(c.obs)))throw Error()
+    }catch{throw Error('Cannot verify this backup or password. No changes made.')}
+    if(!section.isConnected||current?.dirty)throw Error('Restore cancelled. Reopen settings.')
+    await native({op:'write',value:raw})
+    location.reload()
+   })
+  }
+ }
+ o.append(section)
 }
